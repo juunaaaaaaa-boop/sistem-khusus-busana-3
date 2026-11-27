@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0b0d">
+  <title>WHAT IF? — X Busana 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="noise"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">W</span><span>WHAT IF?<small>X BUSANA 3</small></span></a>
+    <div class="top-actions">
+      <span id="connection" class="connection"><i></i> Belum terhubung</span>
+      <button id="logoutBtn" class="btn btn-quiet hidden">Keluar</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="authView" class="auth-layout">
+      <div class="intro">
+        <p class="eyebrow">RUANG DIGITAL KELAS</p>
+        <h1>Bagaimana jika<br><span>kita mulai?</span></h1>
+        <p class="muted">Satu tempat untuk koordinasi, ide, keputusan, dan transparansi kas X Busana 3.</p>
+        <div class="intro-line"></div>
+        <p class="tiny">X BUSANA 3 · TAHUN AJARAN 2026/2027</p>
+      </div>
+      <div class="panel auth-panel">
+        <div class="tabs">
+          <button class="tab active" data-tab="login">Masuk</button>
+          <button class="tab" data-tab="signup">Daftar</button>
+        </div>
+        <form id="loginForm" class="form-stack">
+          <label>Email<input id="loginEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></label>
+          <label>Password<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Password" required></label>
+          <button class="btn btn-primary" type="submit">Masuk ke kelas <span>↗</span></button>
+          <p class="form-note" id="loginMessage"></p>
+        </form>
+        <form id="signupForm" class="form-stack hidden">
+          <label>Nama lengkap<input id="signupName" type="text" maxlength="70" placeholder="Nama sesuai daftar kelas" required></label>
+          <label>Email<input id="signupEmail" type="email" autocomplete="email" placeholder="nama@email.com" required></label>
+          <label>Password<input id="signupPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" required></label>
+          <label>Kode gabung kelas<input id="joinCode" type="text" placeholder="Minta kode kepada pengurus" required></label>
+          <button class="btn btn-primary" type="submit">Buat akun <span>↗</span></button>
+          <p class="form-note" id="signupMessage"></p>
+        </form>
+        <p class="tiny security-note">Akun hanya untuk anggota X Busana 3. Jangan bagikan password atau kode gabung.</p>
+      </div>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div class="welcome-row">
+        <div><p class="eyebrow">DASHBOARD KELAS</p><h1>Halo, <span id="userName">Siswa</span>.</h1><p class="muted">X Busana 3 · <span id="userRole">Siswa</span></p></div>
+        <div class="date-chip" id="todayLabel">WHAT IF? / CLASS SPACE</div>
+      </div>
+
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-page="overview">Ringkasan</button>
+        <button class="nav-btn" data-page="scenarios">What If?</button>
+        <button class="nav-btn" data-page="cash">Kas kelas</button>
+        <button class="nav-btn" data-page="people">Pengurus</button>
+      </nav>
+
+      <section id="page-overview" class="page">
+        <div class="stats-grid">
+          <article class="stat-card"><span class="stat-label">Saldo kas</span><strong id="balanceValue">Rp0</strong><small>Akumulasi pemasukan dan pengeluaran</small></article>
+          <article class="stat-card"><span class="stat-label">Kas per periode</span><strong id="monthlyValue">Rp0</strong><small>Nominal yang ditetapkan bendahara</small></article>
+          <article class="stat-card"><span class="stat-label">Skenario aktif</span><strong id="scenarioCount">0</strong><small>Ide yang dapat dipilih bersama</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel">
+            <div class="section-head"><div><p class="eyebrow">AKTIVITAS</p><h2>Transaksi terbaru</h2></div><button class="text-btn" data-goto="cash">Lihat semua ↗</button></div>
+            <div id="recentTransactions" class="transaction-list"><p class="muted">Memuat data…</p></div>
+          </article>
+          <article class="panel">
+            <div class="section-head"><div><p class="eyebrow">PENGURUS INTI</p><h2>Koordinasi kelas</h2></div></div>
+            <div id="overviewOfficers" class="officer-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="page-scenarios" class="page hidden">
+        <div class="section-head page-heading"><div><p class="eyebrow">IDE & KEPUTUSAN</p><h2>What if?</h2><p class="muted">Buat kemungkinan, lalu biarkan kelas menentukan pilihan.</p></div></div>
+        <div class="content-grid scenario-grid">
+          <form id="scenarioForm" class="panel form-stack">
+            <div><p class="eyebrow">BUAT SKENARIO</p><h3>Bagaimana jika…</h3></div>
+            <label>Judul skenario<input id="scenarioTitle" maxlength="100" placeholder="Contoh: Mengadakan class meeting kecil" required></label>
+            <label>Penjelasan<textarea id="scenarioDescription" rows="3" maxlength="500" placeholder="Jelaskan ide atau situasinya"></textarea></label>
+            <div class="two-fields">
+              <label>Pilihan A<input id="optionA" maxlength="80" placeholder="Pilihan pertama" required></label>
+              <label>Pilihan B<input id="optionB" maxlength="80" placeholder="Pilihan kedua" required></label>
+            </div>
+            <button class="btn btn-primary" type="submit">Terbitkan skenario ↗</button>
+            <p class="form-note" id="scenarioMessage"></p>
+          </form>
+          <div id="scenarioList" class="scenario-list"><p class="muted">Memuat skenario…</p></div>
+        </div>
+      </section>
+
+      <section id="page-cash" class="page hidden">
+        <div class="section-head page-heading"><div><p class="eyebrow">TRANSPARANSI KELAS</p><h2>Kas kelas</h2><p class="muted">Ringkasan saldo dan transaksi dapat dilihat seluruh anggota.</p></div></div>
+        <div class="stats-grid cash-stats">
+          <article class="stat-card"><span class="stat-label">Saldo saat ini</span><strong id="cashBalance">Rp0</strong><small>Saldo berdasarkan buku kas</small></article>
+          <article class="stat-card"><span class="stat-label">Total pemasukan</span><strong id="cashIncome">Rp0</strong><small>Termasuk pembayaran terverifikasi</small></article>
+          <article class="stat-card"><span class="stat-label">Total pengeluaran</span><strong id="cashExpense">Rp0</strong><small>Pengeluaran yang dicatat bendahara</small></article>
+        </div>
+        <div class="content-grid">
+          <div class="panel">
+            <div class="section-head"><div><p class="eyebrow">BUKU KAS</p><h3>Riwayat transaksi</h3></div></div>
+            <div id="allTransactions" class="transaction-list"></div>
+          </div>
+          <div class="side-stack">
+            <form id="paymentForm" class="panel form-stack">
+              <div><p class="eyebrow">PEMBAYARAN</p><h3>Konfirmasi pembayaran kas</h3><p class="muted small">Konfirmasi hanya terlihat oleh kamu dan bendahara sampai diverifikasi.</p></div>
+              <label>Periode<input id="paymentPeriod" placeholder="Contoh: Desember 2026" maxlength="40" required></label>
+              <div class="amount-note">Nominal saat ini <strong id="paymentAmount">Rp0</strong></div>
+              <button class="btn btn-primary" type="submit">Kirim konfirmasi</button>
+              <p class="form-note" id="paymentMessage"></p>
+              <div class="subsection"><h4>Status pembayaran saya</h4><div id="myPayments" class="payment-list"></div></div>
+            </form>
+            <form id="cashSettingsForm" class="panel form-stack hidden">
+              <div><p class="eyebrow">PENGATURAN BENDAHARA</p><h3>Nominal kas</h3></div>
+              <label>Nominal per periode (rupiah)<input id="monthlyAmountInput" type="number" min="0" step="1000" required></label>
+              <button class="btn btn-primary" type="submit">Simpan nominal</button>
+              <p class="form-note" id="settingsMessage"></p>
+            </form>
+            <form id="expenseForm" class="panel form-stack hidden">
+              <div><p class="eyebrow">BENDAHARA</p><h3>Catat pengeluaran</h3></div>
+              <label>Keterangan<input id="expenseDescription" maxlength="120" placeholder="Contoh: kebutuhan dekorasi" required></label>
+              <label>Jumlah (rupiah)<input id="expenseAmount" type="number" min="1" step="1000" required></label>
+              <button class="btn btn-primary" type="submit">Simpan pengeluaran</button>
+              <p class="form-note" id="expenseMessage"></p>
+            </form>
+            <div id="pendingPaymentsPanel" class="panel hidden">
+              <div class="section-head"><div><p class="eyebrow">VERIFIKASI</p><h3>Konfirmasi masuk</h3></div></div>
+              <div id="pendingPayments" class="payment-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-people" class="page hidden">
+        <div class="section-head page-heading"><div><p class="eyebrow">STRUKTUR KELAS</p><h2>Pengurus X Busana 3</h2><p class="muted">Daftar jabatan dan anggota yang sudah membuat akun.</p></div></div>
+        <div id="officerDirectory" class="officer-grid"></div>
+        <div class="panel member-panel"><div class="section-head"><div><p class="eyebrow">ANGGOTA TERDAFTAR</p><h3>Daftar anggota</h3></div><span class="tiny" id="memberCount">0 anggota</span></div><div id="memberList" class="member-list"></div></div>
+      </section>
+    </section>
+    <footer><span>WHAT IF? — X BUSANA 3</span><span>Built for class coordination · <b>juuna</b></span></footer>
+  </main>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+                               </html>
+            
